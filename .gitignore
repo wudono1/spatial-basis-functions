@@ -21,3 +21,7 @@ src/*.so
 .DS_Store
 
 # testing
+
+# Generated figures and tables
+*.png
+*.csv

@@ -18,8 +18,10 @@ dir.create(outpath, recursive = TRUE, showWarnings = FALSE)
 load(paste0(inpath, "sim_gpbau_new_fit.RData"))
 
 # datasets to check, as (i, j) = (range index, sill index)
-# (4,3), (8,5): non-covering fits;  (1,1), (8,4): boundary-start fits that covered
-check_sets <- list(c(4, 3), c(8, 5), c(1, 1), c(8, 4))
+# sigmasq misses under BOTH priors: (2,4), (5,1), (8,5)
+# new psi miss under the weak prior: (1,3)
+#check_sets <- list(c(2, 4), c(5, 1), c(8, 5), c(1, 3))
+check_sets <- list(c(2,4), c(5,1), c(8,5))
 
 
 #-------------------------------------------------------------------------------
@@ -49,7 +51,7 @@ log_post_psi <- function(psi, xB, RB, PhiB, D, a, b) {
     0.5 * as.numeric(determinant(Q,  logarithm = TRUE)$modulus) -
     (a + (n - p) / 2) * log(b + S2 / 2)
   
-  c(lp = lp, S2 = S2)
+  c(lp = lp, S2 = S2, gam_hat = gam_hat, inv_q = 1/Q)
 }
 
 # log density of InvGamma(shape, scale), used for the σ^2 marginal
@@ -163,4 +165,4 @@ results$exact <- round(results$exact, 3)
 results$mcmc  <- round(results$mcmc, 3)
 print(results, row.names = FALSE)
 
-write.csv(results, paste0(outpath, "exact_vs_mcmc_quantiles.csv"), row.names = FALSE)
+write.csv(results, paste0(outpath, "exact_vs_mcmc_quantiles_new.csv"), row.names = FALSE)

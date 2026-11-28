@@ -66,9 +66,6 @@ D <- rdist(fine_grid, fine_grid_knots)
 Phi <- exp(-D^2 / (2 * length_scale^2))
 
 
-# psi     = range_vals[i] : correlation range of the basis coefficients
-# sigmasq = sill_vals[j]  : marginal variance of the basis coefficients
-#
 # alpha ~ N(0, sigmasq * K_psi), with K_psi = exp(-d / psi) over the knot
 # centroids (manuscript Eq. 8). This is deliberately the same construction as
 # expCorr() in the sampler, so the simulation and the MCMC build an identical
@@ -90,36 +87,6 @@ for (i in seq_along(range_vals)) {
     fine_xx[, i, j] <- xx
   }
 }
-
-# old code: the pre-basis-function version. It simulated the field directly
-# as a GP over the fine grid (manuscript Eq. 1) rather than as Phi %*% alpha
-# (Eq. 8). Kept for reference; needs library(SpatialExtremes) if revived.
-
-
-# for (i in seq(range_vals)) {
-#   
-#   for (j in seq(sill_vals)) {
-#     
-#     # Spatial Extremes::rgp- simulates Gaussian random field
-#     # rgp(n, coord, cov.mod = "powexp", mean = 0, nugget = 0, sill = 1, range
-#     #     = 1, smooth = 1, grid = FALSE, control = list())
-#     
-#     # sill = variance of the process
-#     # range = how quickly spatial correlation decreases with distance
-#     
-#     # smooth = 1 means standard exponential covariance
-#     # nugget = 0 means no non-spatial-related variance
-#     # t() is transpose function
-#     
-#     # need to replace this with basis function models
-#     xx <- t(rgp(1, fine_grid, cov.mod = "powexp", nugget = 0, smooth = 1,
-#                 sill = sill_vals[j], range = range_vals[i]))
-#     fine_xx[, i, j] <- xx
-#     
-#     dat <- data.frame(fine_grid, xx = xx)
-#     
-#   }
-# }
 
 #-------------------------------------------------------------------------------
 # Aggregate to coarse-resolution data
@@ -162,12 +129,6 @@ for (i in seq_along(range_vals)) {
 # Output covariate data
 #-------------------------------------------------------------------------------
 
-# original code
-# save(fine_grid, coar_grid, fine_xx, coar_xx, range_vals, sill_vals,
-#      file = paste0(outpath, "covar_dat.rdata"))
-
-
-# new code
 save(fine_grid, coar_grid, range_vals, sill_vals, length_scale, fine_grid_knots,
      knot_spacing, fine_xx, coar_xx, Phi, centroid_distmat,
      file = paste0(outpath, "covar_dat.rdata"))

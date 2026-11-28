@@ -102,8 +102,8 @@ cat("\n=== effective sample size ===\n")
 print(aggregate(ess ~ parameter, data = recov,
                 FUN = function(x) mean(x, na.rm = TRUE)))
 
-# any fits where BOTH psi and sigmasq missed
-miss <- recov[!recov$covered & recov$parameter %in% c("psi", "sigmasq"), ]
+# any fits where psi, sigmasq, or gamma missed
+miss <- recov[!recov$covered & recov$parameter %in% c("psi", "sigmasq", "gamma0"), ]
 if (nrow(miss) > 0) {
   cat("\n=== non-covering fits ===\n")
   print(miss[, c("i", "j", "parameter", "truth", "post_mean",

@@ -57,7 +57,7 @@ prior <- list(
   psi_unif = c(0.1/3, 1),
   
   # params c(u, v) of inverse gamma on param σ^2 (Supp S4)
-  sigmasq_invgamma = c(3, 2)
+  sigmasq_invgamma = c(0.25, 0.25)
 )
 
 # SD of Gaussian random walk (step 1 of MCMC algo in Supp S4/5)
