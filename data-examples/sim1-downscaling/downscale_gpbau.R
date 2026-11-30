@@ -135,7 +135,7 @@ gpb_runtime <- system.time(
     foreach(j = seq_along(sill_vals), .options.future = list(packages = "spds", seed = TRUE)) %dofuture%
     {
       # coar_covar <- as.matrix(rep(1, Md)) from previous line
-      # interpretation: modeling covariate field as const mean with spatial GP residual
+      # modeling covariate field as const mean with spatial GP residual
       spds:::gpbau_new_VARCHANGE(coarse_resp = coar_xx[,i,j],
                 coarse_covar = coar_covar,
                 prior = prior,
@@ -169,8 +169,7 @@ for (i in seq_along(range_vals)) {
 #-------------------------------------------------------------------------------
 # out_list now holds objects of class "gpbau_new". Each element's post_sams has
 # chains named phi (= the range psi), sigmasq, and beta (= gamma-tilde).
-# The data-generating truth for element [i,j] is psi = range_vals[i] and
-# sigmasq = sill_vals[j], so these chains can be checked for coverage directly.
+
 save(out_list, range_vals, sill_vals, gpb_runtime, findint_runtime,
      file = paste0(outpath, "sim_gpbau_new_fit.RData"))
 
@@ -182,13 +181,7 @@ save(out_list, range_vals, sill_vals, gpb_runtime, findint_runtime,
 # Posterior prediction (Step 3 in the manuscript)
 # does not produce Berkson-error GLM yet
 #-------------------------------------------------------------------------------
-# RE-ENABLED for the basis-function model. predict() dispatches on class
-# "gpbau_new" -> predict.gpbau_new() -> predGPBAU3_new() (independent, default)
-# or predGPBAU2_new() (joint). Those build C_S = sigmasq * Phi K_psi Phi' and
-# condition in alpha-space, so no Nd x Nd matrix is ever formed.
-#
-# The OUTPUT CONTRACT is unchanged: xx_pred[[i]][[j]] is an Nd x K matrix, so
-# downscale_comp.R and the sim2-sdm scripts need no edits.
+
 set.seed(42)
 fine_covar <- as.matrix(rep(1, Nd))
 
@@ -211,8 +204,6 @@ save(xx_pred, file = paste0(outpath, "sim_gpbau_pred.RData"))
 # Correctness check: with delta(S) = 0 the constraint W_B X_s = X_B holds
 # EXACTLY for every draw (because Psi_B L = I in the alpha-space correction).
 # Any appreciable deviation means the conditioning step is wrong.
-# NOTE: this is exact only for type = "joint"; the independent predictor draws
-# each location from its marginal, so it does NOT reproduce the constraint.
 #-------------------------------------------------------------------------------
 chk <- predict(out_list[[1]][[1]], fine_covar, type = "joint", nreport = 1e6)
 cat(sprintf("joint-draw aggregation error (should be ~1e-12): %.3e\n",

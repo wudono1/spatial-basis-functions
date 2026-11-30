@@ -249,12 +249,11 @@ gpbau_new <- function(coarse_resp,
   Md <- nrow(aggmat)
   
   #----------------------------------------------------
-  # >>> NEW: Check basis-function inputs <<<
+  # Check basis-function inputs
   #
   # Under the delta(S) = 0 assumption, K_B = Psi_B K_psi Psi_B' has
   # rank at most min(Md, r). It must have rank Md to be invertible, so
-  # r >= Md is a WELL-POSEDNESS condition, not a tuning preference.
-  # These checks run once, before the (expensive, often parallel) MCMC.
+  # r >= Md is a WELL-POSEDNESS condition, not a tuning preference
   #----------------------------------------------------
   Phi <- mod_param$Phi
   centroid_distmat <- mod_param$centroid_distmat
@@ -264,12 +263,6 @@ gpbau_new <- function(coarse_resp,
     stop("error: mod_param$Phi (Nd x r basis functions) must be specified.")
   if (is.null(centroid_distmat))
     stop("error: mod_param$centroid_distmat (r x r) must be specified.")
-  
-  # (b) REMOVED: mod_param$bau_distmat is no longer read by fitGPBAU_new()
-  #     or by predGPBAU2_new()/predGPBAU3_new(). Callers running only the
-  #     basis-function method can drop it from mod_param entirely, which
-  #     saves shipping an Nd x Nd matrix (~72 MB at Nd = 3000) to every
-  #     parallel worker.
   
   Phi <- as.matrix(Phi)
   centroid_distmat <- as.matrix(centroid_distmat)
@@ -328,14 +321,12 @@ gpbau_new <- function(coarse_resp,
   }
   
   #----------------------------------------------------
-  # >>> NEW: keep the starting range strictly inside the prior <<<
+  # keep the starting range strictly inside the prior
   #
   # logit(psi, u, v) = log((psi - u)/(v - psi)) is -Inf/+Inf at the bounds, so
   # cur_logpost becomes -Inf, every MH ratio evaluates to NaN, and the chain
-  # never moves. Because sigmasq and gam are only updated on acceptance, they
-  # freeze at their starting values too -- producing zero-width posterior
-  # "intervals" rather than an error. findinit_new() can return a boundary
-  # value whenever the profile likelihood is maximised at an endpoint.
+  # never moves. findinit_new() can return a boundary value whenever the profile 
+  # likelihood is maximised at an endpoint.
   #----------------------------------------------------
   psi_lo <- prior2$u_phi
   psi_hi <- prior2$v_phi
@@ -348,11 +339,11 @@ gpbau_new <- function(coarse_resp,
   }
   
   #----------------------------------------------------
-  # >>> NEW: conditioning check at the starting psi <<<
+  # conditioning check at the starting psi
   #
   # K_B can be full rank yet numerically unusable. Gaussian RBFs are
-  # notoriously collinear, and block-averaging makes it worse. This is a
-  # WARNING, not an error -- conditioning varies with psi over the chain.
+  # notoriously collinear, and block-averaging makes it worse. 
+  # This is a WARNING, not an error
   #----------------------------------------------------
   KB_start <- PsiB %*% exp(-centroid_distmat / starting$phi) %*% t(PsiB)
   eig <- eigen(KB_start, symmetric = TRUE, only.values = TRUE)$values
@@ -436,9 +427,8 @@ gpbau_new_VARCHANGE <- function(coarse_resp,
   # Checking basis-function inputs
   #
   # Under the delta(S) = 0 assumption, K_B = Phi_B K_psi Phi_B' has
-  # rank at most min(Md, r). It must have rank Md to be invertible, so
-  # r >= Md is a WELL-POSEDNESS condition, not a tuning preference.
-  # These checks run once, before the (expensive, often parallel) MCMC.
+  # rank at most min(Md, r), and must have rank Md to be invertible,
+  # Checks run once before MCMC.
   #----------------------------------------------------
   Phi <- mod_param$Phi
   centroid_distmat <- mod_param$centroid_distmat
@@ -511,9 +501,7 @@ gpbau_new_VARCHANGE <- function(coarse_resp,
   # logit(psi, u, v) = log((psi - u)/(v - psi)) is -Inf/+Inf at the bounds, so
   # cur_logpost becomes -Inf, every MH ratio evaluates to NaN, and the chain
   # never moves. Because sigmasq and gam are only updated on acceptance, they
-  # freeze at their starting values too -- producing zero-width posterior
-  # "intervals" rather than an error. findinit_new() can return a boundary
-  # value whenever the profile likelihood is maximised at an endpoint.
+  # freeze at their starting values too rather than an error
   #----------------------------------------------------
   psi_lo <- prior2$u_psi
   psi_hi <- prior2$v_psi
@@ -615,18 +603,6 @@ predict.gpbau_new <- function(object,
                               verbose = TRUE,
                               nreport = NULL,
                               ...) {
-
-    # This method exists for two reasons, neither of which is a bare passthrough:
-    #
-    #  (1) S3 DISPATCH. predict() is generic; R looks up predict.<class>. Objects
-    #      from gpbau_new() carry class "gpbau_new", so without this method
-    #      predict() errors -- which is deliberate, since predGPBAU2/3 would
-    #      otherwise apply the OLD covariance to basis-function draws and return
-    #      silently wrong fields.
-    #
-    #  (2) ADAPTER WORK. The C++ takes bare matrices; this unpacks them from the
-    #      fitted object -- picking thinned vs unthinned draws, fixing the beta
-    #      orientation, and defaulting nreport.
 
     coarse_resp <- object$coarse_data$coarse_resp
 
